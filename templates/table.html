@@ -1,20 +1,47 @@
-<h2>Таблица данных</h2>
+<!DOCTYPE html>
+<html>
+<body>
+
+<h3>Добавить абитуриента</h3>
 
 <form method="post">
-    <input name="name" placeholder="Имя">
-    <input name="score" type="number" placeholder="Баллы">
+    <input name="applicant_id" placeholder="ID" required>
+    <input name="priority" placeholder="Приоритет" required>
+    <input name="consent" placeholder="Согласие (1/0)" required>
+    <input name="physics" placeholder="Физика/ИКТ" required>
+    <input name="russian" placeholder="Русский" required>
+    <input name="math" placeholder="Математика" required>
+    <input name="individual" placeholder="Индив." required>
     <button>Добавить</button>
 </form>
 
+<hr>
+
 <table border="1">
-    <tr>
-        <th>Имя</th>
-        <th>Баллы</th>
-    </tr>
-    {% for row in rows %}
-    <tr>
-        <td>{{ row["name"] }}</td>
-        <td>{{ row["score"] }}</td>
-    </tr>
-    {% endfor %}
+<tr>
+    <th>ID</th>
+    <th>Согласие</th>
+    <th>Приоритет</th>
+    <th>Физика</th>
+    <th>Русский</th>
+    <th>Математика</th>
+    <th>Индив.</th>
+    <th>Сумма</th>
+</tr>
+
+{% for r in rows %}
+<tr>
+    <td>{{ r[1] }}</td>
+    <td>{{ r[2] }}</td>
+    <td>{{ r[3] }}</td>
+    <td>{{ r[4] }}</td>
+    <td>{{ r[5] }}</td>
+    <td>{{ r[6] }}</td>
+    <td>{{ r[7] }}</td>
+    <td>{{ r[8] }}</td>
+</tr>
+{% endfor %}
 </table>
+
+</body>
+</html>

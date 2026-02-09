@@ -3,39 +3,8 @@ import sqlite3
 
 app = Flask(__name__)
 
-# --- база данных ---
-
 def get_db():
-    conn = sqlite3.connect("database.db")
-    conn.row_factory = sqlite3.Row
-    return conn
-
-def init_db():
-    conn = get_db()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT UNIQUE,
-        password TEXT
-    )
-    """)
-
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS data (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT,
-        score INTEGER
-    )
-    """)
-
-    conn.commit()
-    conn.close()
-
-init_db()
-
-# --- страницы ---
+    return sqlite3.connect("database.db")
 
 @app.route("/")
 def index():
@@ -83,25 +52,56 @@ def login():
 
     return render_template("login.html")
 
-
 @app.route("/table", methods=["GET", "POST"])
 def table():
     conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS contest_list (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        applicant_id INTEGER,
+        consent INTEGER,
+        priority INTEGER,
+        physics INTEGER,
+        russian INTEGER,
+        math INTEGER,
+        individual INTEGER,
+        total INTEGER
+    )
+    """)
 
     if request.method == "POST":
-        name = request.form["name"]
-        score = request.form["score"]
-        conn.execute(
-            "INSERT INTO data (name, score) VALUES (?, ?)",
-            (name, score)
-        )
+        physics = int(request.form["physics"])
+        russian = int(request.form["russian"])
+        math = int(request.form["math"])
+        individual = int(request.form["individual"])
+
+        total = physics + russian + math + individual
+
+        cursor.execute("""
+        INSERT INTO contest_list (
+            applicant_id, consent, priority,
+            physics, russian, math, individual, total
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            request.form["applicant_id"],
+            request.form["consent"],
+            request.form["priority"],
+            physics,
+            russian,
+            math,
+            individual,
+            total
+        ))
+
         conn.commit()
 
-    rows = conn.execute("SELECT * FROM data").fetchall()
+    cursor.execute("SELECT * FROM contest_list")
+    rows = cursor.fetchall()
     conn.close()
 
     return render_template("table.html", rows=rows)
 
-
 if __name__ == "__main__":
-   app.run(debug=True)
+    app.run(debug=True)
